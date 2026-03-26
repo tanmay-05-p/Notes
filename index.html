@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>Notes App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar__top">
+          <div class="brand">
+            <div class="brand__logo" aria-hidden="true">
+              <i class="fa-solid fa-note-sticky"></i>
+            </div>
+            <div class="brand__text">
+              <div class="brand__title">Notes App</div>
+            </div>
+          </div>
+
+          <button class="icon-btn sidebar__close" id="closeSidebarBtn" type="button" aria-label="Close sidebar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <nav class="nav">
+          <button class="nav__item is-active" id="navAll" type="button">
+            <span class="nav__icon"><i class="fa-solid fa-layer-group"></i></span>
+            <span class="nav__label">All Notes</span>
+            <span class="nav__meta" id="countAll">0</span>
+          </button>
+          <button class="nav__item" id="navPinned" type="button">
+            <span class="nav__icon"><i class="fa-solid fa-thumbtack"></i></span>
+            <span class="nav__label">Pinned Notes</span>
+            <span class="nav__meta" id="countPinned">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="tiny-muted">
+            Tip: Use <kbd>Ctrl</kbd> + <kbd>K</kbd> to focus search.
+          </div>
+        </div>
+      </aside>
+
+      <div class="backdrop" id="sidebarBackdrop" hidden></div>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-btn topbar__menu" id="openSidebarBtn" type="button" aria-label="Open sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+
+          <div class="topbar__title">
+            <div class="title">Your Notes</div>
+          </div>
+
+          <div class="topbar__actions">
+            <div class="search" role="search">
+              <i class="fa-solid fa-magnifying-glass search__icon" aria-hidden="true"></i>
+              <input
+                id="searchInput"
+                class="search__input"
+                type="search"
+                placeholder="Search notes…"
+                autocomplete="off"
+              />
+              <button class="icon-btn search__clear" id="clearSearchBtn" type="button" aria-label="Clear search" hidden>
+                <i class="fa-solid fa-circle-xmark"></i>
+              </button>
+            </div>
+
+            <div class="select">
+              <i class="fa-solid fa-arrow-down-wide-short select__icon" aria-hidden="true"></i>
+              <select id="sortSelect" aria-label="Sort notes">
+                <option value="latest">Latest</option>
+                <option value="oldest">Oldest</option>
+              </select>
+            </div>
+
+            <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle dark mode">
+              <i class="fa-solid fa-moon" id="themeToggleIcon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </header>
+
+        <section class="content">
+          <div class="empty-state" id="emptyState" hidden>
+            <div class="empty-state__icon" aria-hidden="true">
+              <i class="fa-regular fa-note-sticky"></i>
+            </div>
+            <div class="empty-state__title">No notes available</div>
+            <div class="empty-state__text">Create your first note to get started.</div>
+            <button class="primary-btn" id="emptyAddBtn" type="button">
+              <i class="fa-solid fa-plus"></i>
+              Add Note
+            </button>
+          </div>
+
+          <div class="notes-grid" id="notesGrid" aria-live="polite"></div>
+        </section>
+
+        <footer class="footer">
+          <div class="footer__inner">
+            <div class="footer__text">© 2026 Notes App | Developed by Tanmay Pansare</div>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <button class="fab" id="addNoteFab" type="button" aria-label="Add note">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- Add/Edit Note Modal -->
+    <div class="modal-overlay" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle" hidden>
+      <div class="modal">
+        <div class="modal__header">
+          <div>
+            <div class="modal__title" id="noteModalTitle">New Note</div>
+            <div class="modal__sub" id="noteModalSub">Autosaves while typing</div>
+          </div>
+          <button class="icon-btn" id="closeNoteModalBtn" type="button" aria-label="Close modal">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal__body">
+          <label class="field">
+            <span class="field__label">Title</span>
+            <input id="noteTitleInput" class="field__input" type="text" placeholder="Untitled note" maxlength="80" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">
+              Content
+              <span class="field__meta" id="charCounter">0 chars</span>
+            </span>
+            <textarea
+              id="noteContentInput"
+              class="field__textarea"
+              placeholder="Write something… Try **bold** and *italic*."
+              rows="10"
+            ></textarea>
+          </label>
+
+          <div class="preview">
+            <div class="preview__top">
+              <div class="preview__label">Preview</div>
+              <button class="ghost-btn" id="copyBtn" type="button">
+                <i class="fa-regular fa-copy"></i>
+                Copy
+              </button>
+            </div>
+            <div class="preview__content" id="markdownPreview"></div>
+          </div>
+        </div>
+
+        <div class="modal__footer">
+          <div class="meta-row">
+            <span class="pill" id="noteCreatedPill" hidden>
+              <i class="fa-regular fa-clock"></i>
+              <span id="noteCreatedText"></span>
+            </span>
+            <span class="pill" id="notePinnedPill" hidden>
+              <i class="fa-solid fa-thumbtack"></i>
+              Pinned
+            </span>
+          </div>
+
+          <div class="modal__actions">
+            <button class="danger-btn" id="deleteFromModalBtn" type="button" hidden>
+              <i class="fa-regular fa-trash-can"></i>
+              Delete
+            </button>
+            <button class="ghost-btn" id="pinFromModalBtn" type="button" hidden>
+              <i class="fa-solid fa-thumbtack"></i>
+              <span id="pinFromModalLabel">Pin</span>
+            </button>
+            <button class="primary-btn" id="doneBtn" type="button">
+              <i class="fa-solid fa-check"></i>
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+      <div class="modal modal--sm">
+        <div class="modal__header">
+          <div>
+            <div class="modal__title" id="confirmTitle">Delete note?</div>
+            <div class="modal__sub">This action can’t be undone.</div>
+          </div>
+          <button class="icon-btn" id="closeConfirmBtn" type="button" aria-label="Close confirmation">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal__body">
+          <div class="confirm">
+            <div class="confirm__note-title" id="confirmNoteTitle">—</div>
+            <div class="confirm__note-snippet" id="confirmNoteSnippet">—</div>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <div class="modal__actions">
+            <button class="ghost-btn" id="cancelDeleteBtn" type="button">Cancel</button>
+            <button class="danger-btn" id="confirmDeleteBtn" type="button">
+              <i class="fa-regular fa-trash-can"></i>
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
